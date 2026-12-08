@@ -48,3 +48,25 @@ Requisitos: JDK 17, Android Gradle Plugin 8.7.3, Kotlin 2.0.21 y Gradle 8.9.
 
 ## Estado de calidad
 Esta es una versión de desarrollo. Debe validarse en dispositivos reales con notificaciones reales de WhatsApp, Telegram y otras aplicaciones. No se debe considerar funcional una característica hasta probarla en el teléfono de destino.
+
+
+## MauriVoice AI — herramientas Gemini (fase implementada)
+
+- Pantalla **MauriVoice AI** accesible desde la pantalla principal.
+- Introducción de API Key personal.
+- Cifrado AES/GCM con clave protegida por Android Keystore.
+- La clave no se incluye en el repositorio ni en BuildConfig.
+- Funciones bajo demanda: resumir, traducir al español, explicar y preparar borradores de respuesta.
+- Solo se envía el texto que el usuario pega en el campo y cuando pulsa una acción.
+- Manejo de errores de clave, permisos, modelo y cuota (HTTP 429).
+- Modelo inicial configurable desde la pantalla de Gemini; valor predeterminado `gemini-2.5-flash`.
+
+**Privacidad:** no se envían automáticamente notificaciones ni conversaciones a Gemini. El usuario debe copiar/pegar el texto y solicitar una operación. La respuesta es un borrador; no se envía a WhatsApp.
+
+**Seguridad:** el cifrado en Android Keystore protege la clave almacenada en reposo, pero una clave usada por una app cliente no es imposible de extraer de un dispositivo controlado por su propietario. No reutilices esta APK con una clave que quieras mantener secreta frente a otros usuarios.
+
+## Distribución personal sin caducidad de descarga
+
+El workflow genera una APK y la publica como activo de una GitHub Release con etiqueta `personal-build-N`. Los activos de Release no caducan automáticamente a los 7/30/90 días; permanecen hasta su eliminación manual. El artefacto temporal de Actions se conserva 90 días como copia secundaria.
+
+**Firma:** esta compilación usa la firma debug de Android generada en el runner. La APK instalada no caduca, pero las compilaciones de distintos runners pueden tener firmas diferentes. Para instalar una futura versión encima sin desinstalar la anterior, configura una clave de firma personal persistente en GitHub Actions Secrets. No publiques ni subas un keystore al repositorio.
