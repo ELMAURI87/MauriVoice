@@ -147,6 +147,7 @@ class NotificationReaderService : NotificationListenerService(), TextToSpeech.On
         currentText = null
         pausedText = null
         speechQueue.clear()
+        prefs.edit().putBoolean("reading_paused", false).apply()
     }
 
     @Synchronized
