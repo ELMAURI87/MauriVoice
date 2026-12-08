@@ -13,6 +13,8 @@ Aplicación Android nativa en Kotlin para leer notificaciones y permitir dictar 
 - NotificationListenerService para recibir eventos de notificación.
 - Extracción de título y texto ampliado, texto normal, líneas y mensajes de notificaciones MessagingStyle.
 - Lectura en español mediante TextToSpeech.
+- Cola de lectura gestionada por MauriVoice.
+- Controles de detener inmediatamente, pausar, continuar y silenciar nuevas lecturas.
 - Preferencia para leer todas las aplicaciones o filtrar aplicaciones conocidas.
 - Indicador de acceso y conexión del servicio de notificaciones.
 - Dictado de voz en español mediante el reconocedor instalado en Android.
@@ -25,10 +27,11 @@ Aplicación Android nativa en Kotlin para leer notificaciones y permitir dictar 
 2. Abre MauriVoice y pulsa **Activar acceso a notificaciones**.
 3. En los ajustes de Android, habilita MauriVoice en Acceso a notificaciones.
 4. Vuelve a MauriVoice y comprueba que el estado indique que el acceso está concedido y el servicio conectado.
-5. Deja activada la opción **Leer notificaciones de todas las aplicaciones**, o desactívala y selecciona las aplicaciones deseadas.
-6. Comprueba que Android tenga instalado y configurado un motor TTS con voz española.
-7. Concede el permiso de micrófono cuando quieras dictar.
-8. Pulsa **Dictar una respuesta**, habla y revisa el texto antes de confirmar el envío.
+5. Usa **DETENER LECTURA AHORA** para cortar la voz y vaciar la cola; **PAUSAR** para guardar el texto actual y detenerlo; **CONTINUAR** para volver a leerlo; o **Silenciar nuevas notificaciones** para bloquear la lectura automática.
+6. Deja activada la opción **Leer notificaciones de todas las aplicaciones**, o desactívala y selecciona las aplicaciones deseadas.
+7. Comprueba que Android tenga instalado y configurado un motor TTS con voz española.
+8. Concede el permiso de micrófono cuando quieras dictar.
+9. Pulsa **Dictar una respuesta**, habla y revisa el texto antes de confirmar el envío.
 
 ## Notas importantes sobre Android y WhatsApp
 - MauriVoice solo puede leer el contenido que la aplicación emisora incluye en su notificación. No puede recuperar mensajes completos que WhatsApp u otra aplicación no exponga.
