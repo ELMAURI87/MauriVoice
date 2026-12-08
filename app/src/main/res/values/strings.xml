@@ -1,0 +1,4 @@
+<resources>
+    <string name="app_name">MauriVoice</string>
+    <string name="accessibility_description">Permite a MauriVoice ayudar a navegar por WhatsApp cuando el usuario inicia una acción de audio. No envía mensajes sin confirmación.</string>
+</resources>
