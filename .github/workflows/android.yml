@@ -1,4 +1,4 @@
-name: Android APK
+name: MauriVoice Personal APK
 
 on:
   push:
@@ -6,7 +6,7 @@ on:
   workflow_dispatch:
 
 permissions:
-  contents: read
+  contents: write
 
 jobs:
   build:
@@ -23,12 +23,26 @@ jobs:
         uses: gradle/actions/setup-gradle@v4
         with:
           gradle-version: "8.9"
-      - name: Build debug APK
-        run: gradle assembleDebug
-      - name: Upload APK artifact
+      - name: Build personal debug APK
+        run: gradle assembleDebug -PversionCode=${{ github.run_number }} -PversionName=0.2.${{ github.run_number }}
+      - name: Keep temporary workflow artifact (90 days)
         uses: actions/upload-artifact@v4
         with:
-          name: MauriVoice-debug-apk
+          name: MauriVoice-personal-apk
           path: app/build/outputs/apk/debug/app-debug.apk
           if-no-files-found: error
-          retention-days: 30
+          retention-days: 90
+      - name: Publish permanent GitHub Release asset
+        uses: softprops/action-gh-release@v2
+        with:
+          tag_name: personal-build-${{ github.run_number }}
+          name: MauriVoice Personal Build ${{ github.run_number }}
+          body: |
+            APK personal de MauriVoice.
+            Este activo de Release permanece disponible hasta que se elimine manualmente.
+            No es una suscripción ni tiene caducidad de uso.
+          files: app/build/outputs/apk/debug/app-debug.apk
+          fail_on_unmatched_files: true
+          make_latest: true
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
