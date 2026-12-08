@@ -48,3 +48,22 @@ Requisitos: JDK 17, Android Gradle Plugin 8.7.3, Kotlin 2.0.21 y Gradle 8.9.
 
 ## Estado de calidad
 Esta es una versión de desarrollo. Debe validarse en dispositivos reales con notificaciones reales de WhatsApp, Telegram y otras aplicaciones. No se debe considerar funcional una característica hasta probarla en el teléfono de destino.
+
+## Siguiente fase: MauriVoice AI
+
+Se ha preparado la rama `feature/maurivoice-ai-phase-2` con la arquitectura y los criterios de aceptación para la siguiente etapa:
+
+- Escucha permanente de «Mauri» mediante detección local offline, con servicio Android en primer plano y notificación visible.
+- Comandos esenciales locales: parar, pausa, continuar, repetir y silencio.
+- Controles multimedia para auriculares y pantalla de bloqueo.
+- Gemini en modo híbrido para resúmenes, traducción y borradores de respuesta, solo bajo demanda.
+- Clave API personal introducida por el usuario; nunca debe incluirse en el repositorio ni en el APK.
+- Pruebas específicas para Motorola Edge 50 Neo / Android 16, batería, falsos positivos y privacidad.
+
+Documentación:
+- [Arquitectura y fases de implementación](docs/AI_PHASE_2_PLAN.md)
+- [Configuración y seguridad de Gemini API](docs/GEMINI_API_KEY_SETUP.md)
+- [Plan de pruebas del dispositivo](docs/AI_PHASE_2_TEST_PLAN.md)
+
+**Importante:** esta rama prepara el diseño técnico, no activa todavía la escucha permanente ni conecta Gemini en la APK. Esas funciones requieren implementación, compilación y pruebas reales antes de anunciarlas como disponibles.
+
