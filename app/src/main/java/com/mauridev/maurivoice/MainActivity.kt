@@ -94,6 +94,11 @@ class MainActivity : Activity() {
             }
         })
         layout.addView(Button(this).apply {
+            text = "MauriVoice AI – Configurar Gemini y herramientas inteligentes"
+            setOnClickListener { startActivity(Intent(this@MainActivity, GeminiActivity::class.java)) }
+        })
+
+        layout.addView(Button(this).apply {
             text = "3. Dictar una respuesta"
             setOnClickListener { startActivity(Intent(this@MainActivity, VoiceCommandActivity::class.java)) }
         })
