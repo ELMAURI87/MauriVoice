@@ -1,37 +1,47 @@
 # MauriVoice
 
-Aplicación Android nativa en Kotlin para lectura de notificaciones y asistencia por voz en español.
+Aplicación Android nativa en Kotlin para leer notificaciones y permitir dictar respuestas en español, priorizando componentes gratuitos del propio Android.
 
-## Funciones de esta primera versión
-- Lectura local de notificaciones de aplicaciones seleccionadas mediante NotificationListenerService.
-- Voz española mediante Android TextToSpeech.
-- Dictado de texto con el reconocedor de voz disponible en el dispositivo.
-- Vista previa hablada del texto dictado.
-- Flujo inicial para indicar un destinatario y abrir WhatsApp.
-- Selección del modo de nota de voz automático experimental o semiautomático.
-- Servicio de accesibilidad como punto de extensión.
+## Coste
+- Sin suscripciones, anuncios, servidor propio ni API de IA de pago.
+- Lectura mediante Android Text-to-Speech (motor instalado en el teléfono).
+- Dictado mediante el servicio de reconocimiento de voz disponible en Android. La disponibilidad de reconocimiento sin conexión depende del motor/idioma instalado en el dispositivo.
+- Respuestas de texto mediante Android RemoteInput, cuando la aplicación emisora ofrece una acción de respuesta compatible.
+- No se envían mensajes ni audios automáticamente sin una acción explícita del usuario.
 
-## Compilación automática
-El workflow Android APK compila la variante debug en cada push a main y cuando se ejecuta manualmente desde Actions. El archivo app-debug.apk se publica como artefacto descargable durante 30 días.
+## Funciones implementadas en esta versión
+- NotificationListenerService para recibir eventos de notificación.
+- Extracción de título y texto ampliado, texto normal, líneas y mensajes de notificaciones MessagingStyle.
+- Lectura en español mediante TextToSpeech.
+- Preferencia para leer todas las aplicaciones o filtrar aplicaciones conocidas.
+- Indicador de acceso y conexión del servicio de notificaciones.
+- Dictado de voz en español mediante el reconocedor instalado en Android.
+- Vista previa hablada del texto reconocido.
+- Envío de texto por RemoteInput usando la última acción de respuesta capturada, cuando exista.
+- Flujo separado para preparar una nota de voz: dictar destinatario y abrir WhatsApp para completar manualmente la grabación.
 
-Requisitos: JDK 17, Android SDK 35 y Gradle 8.9.
+## Instalación y configuración
+1. Instala la APK debug generada por GitHub Actions.
+2. Abre MauriVoice y pulsa **Activar acceso a notificaciones**.
+3. En los ajustes de Android, habilita MauriVoice en Acceso a notificaciones.
+4. Vuelve a MauriVoice y comprueba que el estado indique que el acceso está concedido y el servicio conectado.
+5. Deja activada la opción **Leer notificaciones de todas las aplicaciones**, o desactívala y selecciona las aplicaciones deseadas.
+6. Comprueba que Android tenga instalado y configurado un motor TTS con voz española.
+7. Concede el permiso de micrófono cuando quieras dictar.
+8. Pulsa **Dictar una respuesta**, habla y revisa el texto antes de confirmar el envío.
 
-## Instalar y configurar
-1. Descarga el artefacto MauriVoice-debug-apk desde una ejecución correcta del workflow.
-2. Instala app-debug.apk en Android.
-3. Abre MauriVoice.
-4. Activa el acceso a notificaciones y habilita las aplicaciones que quieres que lea.
-5. Concede permiso de micrófono/contactos cuando corresponda.
-6. Activa accesibilidad solo si deseas probar futuras funciones asistidas de WhatsApp.
+## Notas importantes sobre Android y WhatsApp
+- MauriVoice solo puede leer el contenido que la aplicación emisora incluye en su notificación. No puede recuperar mensajes completos que WhatsApp u otra aplicación no exponga.
+- El dictado se inicia al pulsar el botón; esta compilación no mantiene el micrófono abierto ni incorpora una palabra de activación permanente.
+- El reconocimiento de voz puede depender de la aplicación de reconocimiento configurada en el dispositivo. Para dictado totalmente offline hay que instalar/usar un motor y modelo local compatible.
+- RemoteInput solo funciona cuando la notificación contiene una acción de respuesta válida y vigente. Algunas notificaciones no ofrecen esa acción.
+- WhatsApp no ofrece una API pública general para que aplicaciones externas graben y envíen notas de voz nativas. En esta versión el usuario debe confirmar el chat, iniciar/detener la grabación y enviar desde WhatsApp.
+- La duración de la lectura en segundo plano y el inicio automático pueden depender de las restricciones de batería del fabricante. Si el servicio se desconecta, revisa Acceso a notificaciones y la configuración de batería de Android.
 
-## Estado y limitaciones conocidas
-Esta es una primera base de desarrollo, no la versión final:
-- La respuesta de texto directamente desde cada notificación mediante RemoteInput aún no está integrada.
-- El flujo de nota de voz identifica el nombre dictado y abre WhatsApp, pero el usuario debe confirmar el chat y operar el control de grabación.
-- Los modos automático y semiautomático están guardados como preferencia visual; la automatización de grabación aún no se ejecuta.
-- WhatsApp no ofrece una API pública general para enviar notas de voz desde una app externa. Cualquier automatización de interfaz debe ser optativa, accesible, probada por versión y requerir confirmación antes del envío.
-- La lectura solo puede pronunciar el contenido que la aplicación emisora expone en la notificación.
-- Deben probarse los permisos y el comportamiento en un dispositivo real, incluido Motorola Edge 50 Neo.
+## Compilación
+GitHub Actions ejecuta gradle assembleDebug en cada push a main y publica app/build/outputs/apk/debug/app-debug.apk como artefacto durante 30 días.
 
-## Privacidad
-Los mensajes se procesan localmente en esta versión. No se suben conversaciones ni grabaciones a servidores. No hay escucha permanente del micrófono ni envío automático de mensajes o audios.
+Requisitos: JDK 17, Android Gradle Plugin 8.7.3, Kotlin 2.0.21 y Gradle 8.9.
+
+## Estado de calidad
+Esta es una versión de desarrollo. Debe validarse en dispositivos reales con notificaciones reales de WhatsApp, Telegram y otras aplicaciones. No se debe considerar funcional una característica hasta probarla en el teléfono de destino.
