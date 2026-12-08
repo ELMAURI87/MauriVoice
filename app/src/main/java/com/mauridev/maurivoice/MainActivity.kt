@@ -32,13 +32,45 @@ class MainActivity : Activity() {
             text = "1. Activar acceso a notificaciones"
             setOnClickListener { startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS)) }
         })
+
+        layout.addView(TextView(this).apply { text = "\nControl de lectura"; textSize = 18f })
+        layout.addView(Button(this).apply {
+            text = "⏹ DETENER LECTURA AHORA"
+            setOnClickListener {
+                SpeechControl.send(this@MainActivity, SpeechControl.ACTION_STOP)
+                Toast.makeText(this@MainActivity, "Lectura detenida y cola vaciada.", Toast.LENGTH_SHORT).show()
+            }
+        })
+        layout.addView(Button(this).apply {
+            text = "⏸ PAUSAR LECTURA"
+            setOnClickListener {
+                SpeechControl.send(this@MainActivity, SpeechControl.ACTION_PAUSE)
+                Toast.makeText(this@MainActivity, "Lectura pausada.", Toast.LENGTH_SHORT).show()
+            }
+        })
+        layout.addView(Button(this).apply {
+            text = "▶ CONTINUAR LECTURA"
+            setOnClickListener {
+                SpeechControl.send(this@MainActivity, SpeechControl.ACTION_RESUME)
+                Toast.makeText(this@MainActivity, "Reanudando lectura.", Toast.LENGTH_SHORT).show()
+            }
+        })
+        layout.addView(Switch(this).apply {
+            text = "Silenciar nuevas notificaciones"
+            isChecked = prefs.getBoolean("reading_muted", false)
+            setOnCheckedChangeListener { _, checked ->
+                SpeechControl.send(this@MainActivity, if (checked) SpeechControl.ACTION_MUTE else SpeechControl.ACTION_UNMUTE)
+            }
+        })
+
+        layout.addView(TextView(this).apply { text = "\nAplicaciones y permisos"; textSize = 18f })
         layout.addView(Switch(this).apply {
             text = "Leer notificaciones de todas las aplicaciones"
             isChecked = prefs.getBoolean("read_all_apps", true)
             setOnCheckedChangeListener { _, checked -> prefs.edit().putBoolean("read_all_apps", checked).apply() }
         })
 
-        layout.addView(TextView(this).apply { text = "\nAplicaciones permitidas cuando desactivas la lectura global:" })
+        layout.addView(TextView(this).apply { text = "Aplicaciones permitidas cuando desactivas la lectura global:" })
         val apps = listOf(
             "com.whatsapp" to "WhatsApp",
             "com.whatsapp.w4b" to "WhatsApp Business",
@@ -82,7 +114,7 @@ class MainActivity : Activity() {
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")
             ?.contains(component.flattenToString()) == true
         status.text = if (enabled) {
-            "Acceso a notificaciones: concedido. Servicio conectado: ${prefs.getBoolean("listener_connected", false)}"
+            "Acceso a notificaciones: concedido. Servicio conectado: ${prefs.getBoolean("listener_connected", false)}. TTS: ${prefs.getBoolean("tts_ready", false)}"
         } else "Acceso a notificaciones: pendiente. Actívalo para que MauriVoice pueda leer."
     }
 }
