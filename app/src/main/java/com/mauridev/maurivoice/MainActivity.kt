@@ -20,8 +20,7 @@ class MainActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = MauriUi.BG
-        window.navigationBarColor = MauriUi.BG
+        MauriUi.applyDarkSystemBars(this)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 24, 22, 28)
@@ -31,14 +30,16 @@ class MainActivity : Activity() {
             )
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
-        content.addView(MauriUi.text(this, "MAURI  /  PERSONAL ASSISTANT", 12f, MauriUi.CYAN, true))
+        content.addView(MauriUi.eyebrow(this, "MAURI  /  PERSONAL ASSISTANT"))
         content.addView(MauriUi.gap(this, 8))
-        content.addView(MauriUi.text(this, "MauriVoice", 34f, MauriUi.TEXT, true))
+        content.addView(MauriUi.text(this, "MauriVoice  ✦", 36f, MauriUi.TEXT, true))
         content.addView(MauriUi.text(this, "Tu voz. Tus mensajes. Tu control.", 15f, MauriUi.MUTED))
         content.addView(MauriUi.gap(this, 18))
 
         val hero = MauriUi.card(this).apply { background = MauriUi.gradient(); elevation = 14f }
-        hero.addView(MauriUi.text(this, "◉  CENTRO DE CONTROL", 12f, MauriUi.CYAN, true))
+        hero.addView(MauriUi.text(this, "🎙", 38f, MauriUi.CYAN, true))
+        hero.addView(MauriUi.gap(this, 6))
+        hero.addView(MauriUi.eyebrow(this, "CENTRO DE CONTROL"))
         hero.addView(MauriUi.gap(this, 8))
         hero.addView(MauriUi.text(this, "Asistente de voz inteligente", 22f, MauriUi.TEXT, true))
         hero.addView(MauriUi.text(this, "Lee tus notificaciones y te ayuda a preparar respuestas. Tú decides qué se comparte y cuándo se envía.", 14f, 0xFFD4DDF0.toInt()))
@@ -52,7 +53,7 @@ class MainActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val control = MauriUi.card(this)
-        control.addView(MauriUi.text(this, "01  ·  CONTROL DE LECTURA", 12f, MauriUi.CYAN, true))
+        control.addView(MauriUi.eyebrow(this, "01  ·  CONTROL DE LECTURA"))
         control.addView(MauriUi.gap(this, 8))
         control.addView(MauriUi.text(this, "Gestiona la voz", 20f, MauriUi.TEXT, true))
         control.addView(MauriUi.button(this, "■  Detener lectura ahora", true) {
@@ -74,7 +75,7 @@ class MainActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val appsCard = MauriUi.card(this)
-        appsCard.addView(MauriUi.text(this, "02  ·  APLICACIONES", 12f, MauriUi.CYAN, true))
+        appsCard.addView(MauriUi.eyebrow(this, "02  ·  APLICACIONES"))
         appsCard.addView(MauriUi.gap(this, 8))
         appsCard.addView(MauriUi.text(this, "¿Qué aplicaciones puede leer?", 19f, MauriUi.TEXT, true))
         appsCard.addView(Switch(this).apply {
@@ -95,7 +96,7 @@ class MainActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val aiCard = MauriUi.card(this).apply { background = MauriUi.gradient() }
-        aiCard.addView(MauriUi.text(this, "03  ·  INTELIGENCIA ARTIFICIAL", 12f, MauriUi.CYAN, true))
+        aiCard.addView(MauriUi.eyebrow(this, "03  ·  INTELIGENCIA ARTIFICIAL"))
         aiCard.addView(MauriUi.gap(this, 8))
         aiCard.addView(MauriUi.text(this, "Gemini a tu elección", 21f, MauriUi.TEXT, true))
         aiCard.addView(MauriUi.text(this, "Descubre modelos compatibles, selecciona opciones con nivel gratuito y utiliza herramientas de resumen, traducción y redacción.", 14f, 0xFFD4DDF0.toInt()))
@@ -107,7 +108,7 @@ class MainActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val voiceCard = MauriUi.card(this)
-        voiceCard.addView(MauriUi.text(this, "04  ·  RESPUESTA POR VOZ", 12f, MauriUi.CYAN, true))
+        voiceCard.addView(MauriUi.eyebrow(this, "04  ·  RESPUESTA POR VOZ"))
         voiceCard.addView(MauriUi.gap(this, 8))
         voiceCard.addView(MauriUi.button(this, "Dictar una respuesta") {
             startActivity(Intent(this, VoiceCommandActivity::class.java))

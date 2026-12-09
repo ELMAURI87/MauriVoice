@@ -27,8 +27,7 @@ class GeminiActivity : Activity() {
 
     override fun onCreate(savedInstanceState: Bundle?) {
         super.onCreate(savedInstanceState)
-        window.statusBarColor = MauriUi.BG
-        window.navigationBarColor = MauriUi.BG
+        MauriUi.applyDarkSystemBars(this)
         val content = LinearLayout(this).apply {
             orientation = LinearLayout.VERTICAL
             setPadding(22, 18, 22, 24)
@@ -38,13 +37,14 @@ class GeminiActivity : Activity() {
             )
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
-        content.addView(MauriUi.text(this, "MAURIVOICE", 13f, MauriUi.CYAN, true))
-        content.addView(MauriUi.text(this, "Inteligencia a tu manera", 27f, MauriUi.TEXT, true))
+        content.addView(MauriUi.eyebrow(this, "MAURIVOICE  /  INTELIGENCIA ARTIFICIAL"))
+        content.addView(MauriUi.gap(this, 8))
+        content.addView(MauriUi.text(this, "Inteligencia a tu manera", 29f, MauriUi.TEXT, true))
         content.addView(MauriUi.text(this, "Tu asistente privado con Gemini", 14f, MauriUi.MUTED))
         content.addView(MauriUi.gap(this, 20))
 
         val keyCard = MauriUi.card(this)
-        keyCard.addView(MauriUi.text(this, "01  ·  CONEXIÓN SEGURA", 12f, MauriUi.CYAN, true))
+        keyCard.addView(MauriUi.eyebrow(this, "01  ·  CONEXIÓN SEGURA"))
         keyCard.addView(MauriUi.gap(this, 8))
         keyCard.addView(MauriUi.text(this, "Tu API Key", 19f, MauriUi.TEXT, true))
         keyCard.addView(MauriUi.text(this, "Se guarda cifrada en este dispositivo. Nunca la incluyas en GitHub.", 13f, MauriUi.MUTED))
@@ -76,11 +76,11 @@ class GeminiActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val modelCard = MauriUi.card(this)
-        modelCard.addView(MauriUi.text(this, "02  ·  MODELOS", 12f, MauriUi.CYAN, true))
+        modelCard.addView(MauriUi.eyebrow(this, "02  ·  MODELOS"))
         modelCard.addView(MauriUi.gap(this, 8))
         modelCard.addView(MauriUi.text(this, "Elige tu modelo", 19f, MauriUi.TEXT, true))
         modelCard.addView(MauriUi.text(this, "Consulta el catálogo real de Google y muestra los modelos compatibles con generación de texto.", 13f, MauriUi.MUTED))
-        modelSpinner = Spinner(this)
+        modelSpinner = Spinner(this).apply { background = MauriUi.rounded(0xFF202C45.toInt(), 16, 0xFF3B4D70.toInt()); setPadding(12, 8, 12, 8) }
         modelCard.addView(MauriUi.gap(this, 10)); modelCard.addView(modelSpinner)
         modelStatus = MauriUi.text(this, "Pulsa actualizar para consultar los modelos de tu API Key.", 12f, MauriUi.MUTED)
         modelCard.addView(MauriUi.gap(this, 8)); modelCard.addView(modelStatus)
@@ -91,7 +91,7 @@ class GeminiActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val taskCard = MauriUi.card(this)
-        taskCard.addView(MauriUi.text(this, "03  ·  HERRAMIENTAS IA", 12f, MauriUi.CYAN, true))
+        taskCard.addView(MauriUi.eyebrow(this, "03  ·  HERRAMIENTAS IA"))
         taskCard.addView(MauriUi.gap(this, 8))
         taskCard.addView(MauriUi.text(this, "¿Qué hacemos con el texto?", 19f, MauriUi.TEXT, true))
         sourceInput = EditText(this).apply {
@@ -112,7 +112,7 @@ class GeminiActivity : Activity() {
         content.addView(MauriUi.gap(this, 16))
 
         val resultCard = MauriUi.card(this)
-        resultCard.addView(MauriUi.text(this, "04  ·  RESULTADO", 12f, MauriUi.CYAN, true))
+        resultCard.addView(MauriUi.eyebrow(this, "04  ·  RESULTADO"))
         statusView = MauriUi.text(this, if (GeminiKeyStore.isConfigured(this)) "API Key configurada." else "Falta configurar la API Key.", 13f, MauriUi.MUTED)
         resultCard.addView(MauriUi.gap(this, 8)); resultCard.addView(statusView)
         resultView = MauriUi.text(this, "Aquí aparecerán tus resultados.", 16f, MauriUi.TEXT)
