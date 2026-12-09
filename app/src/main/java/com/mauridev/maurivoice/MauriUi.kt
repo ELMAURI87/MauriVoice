@@ -1,38 +1,132 @@
 package com.mauridev.maurivoice
 
+import android.content.Context
 import android.graphics.Color
 import android.graphics.Typeface
 import android.graphics.drawable.GradientDrawable
+import android.view.Gravity
 import android.view.View
 import android.widget.Button
 import android.widget.LinearLayout
 import android.widget.TextView
 
+/**
+ * Sistema visual común de MauriVoice.
+ * Mantiene los controles nativos y la lógica existente, pero aplica una estética
+ * premium oscura con superficies elevadas, bordes luminosos y degradados.
+ */
 object MauriUi {
-    const val BG = 0xFF0B1020.toInt()
-    const val PANEL = 0xFF151E33.toInt()
-    const val TEXT = 0xFFF4F7FF.toInt()
-    const val MUTED = 0xFFA9B5CC.toInt()
-    const val CYAN = 0xFF45D6E8.toInt()
-    const val PURPLE = 0xFF8667FF.toInt()
+    const val BG = 0xFF070D1B.toInt()
+    const val PANEL = 0xFF111C32.toInt()
+    const val TEXT = 0xFFF5F8FF.toInt()
+    const val MUTED = 0xFF9EACC7.toInt()
+    const val CYAN = 0xFF38DDF2.toInt()
+    const val PURPLE = 0xFF936BFF.toInt()
+    const val GREEN = 0xFF32E69A.toInt()
+    const val ORANGE = 0xFFFFB44C.toInt()
+
     fun dp(view: View, n: Int) = (n * view.resources.displayMetrics.density).toInt()
+
     fun rounded(color: Int, radius: Int = 22, stroke: Int = 0) = GradientDrawable().apply {
-        setColor(color); cornerRadius = radius.toFloat(); if (stroke != 0) setStroke(1, stroke)
+        setColor(color)
+        cornerRadius = radius.toFloat()
+        if (stroke != 0) setStroke( dpRadius(radius), stroke)
     }
-    fun gradient() = GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(0xFF273B69.toInt(), 0xFF171D36.toInt())).apply { cornerRadius = 30f }
-    fun text(context: android.content.Context, value: String, size: Float, color: Int = TEXT, bold: Boolean = false) =
-        TextView(context).apply { text = value; textSize = size; setTextColor(color); if (bold) setTypeface(typeface, Typeface.BOLD) }
-    fun card(context: android.content.Context) = LinearLayout(context).apply {
-        orientation = LinearLayout.VERTICAL; setPadding(22, 20, 22, 20)
-        background = rounded(PANEL, 26, 0xFF293653.toInt()); elevation = 9f
+
+    private fun dpRadius(value: Int) = value.coerceAtLeast(1) / 18 + 1
+
+    fun gradient() = GradientDrawable(
+        GradientDrawable.Orientation.TL_BR,
+        intArrayOf(0xFF173B69.toInt(), 0xFF252052.toInt(), 0xFF111A32.toInt())
+    ).apply {
+        cornerRadius = 30f
+        setStroke(1, 0xFF397EBA.toInt())
     }
-    fun button(context: android.content.Context, label: String, primary: Boolean = false, action: () -> Unit) =
-        Button(context).apply {
-            text = label; isAllCaps = false; textSize = 14f; setTextColor(TEXT)
-            background = rounded(if (primary) 0xFF5544C8.toInt() else 0xFF25334F.toInt(), 18, if (primary) CYAN else 0xFF3C4B68.toInt())
-            elevation = 5f; setOnClickListener { action() }
+
+    fun glowGradient(start: Int = 0xFF073A66.toInt(), end: Int = 0xFF171B3D.toInt(), edge: Int = CYAN) =
+        GradientDrawable(GradientDrawable.Orientation.TL_BR, intArrayOf(start, end)).apply {
+            cornerRadius = 28f
+            setStroke(2, edge)
         }
-    fun gap(context: android.content.Context, height: Int = 12) = View(context).apply {
+
+    fun text(context: Context, value: String, size: Float, color: Int = TEXT, bold: Boolean = false) =
+        TextView(context).apply {
+            text = value
+            textSize = size
+            setTextColor(color)
+            if (bold) setTypeface(typeface, Typeface.BOLD)
+            setLineSpacing(dp(this, 2).toFloat(), 1.04f)
+            if (size >= 20f) letterSpacing = -0.02f
+        }
+
+    fun eyebrow(context: Context, value: String) = text(context, value.uppercase(), 11f, CYAN, true).apply {
+        letterSpacing = 0.13f
+    }
+
+    fun card(context: Context) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        setPadding(dp(this, 20), dp(this, 18), dp(this, 20), dp(this, 18))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF1A2945.toInt(), 0xFF10182B.toInt())
+        ).apply {
+            cornerRadius = dp(this@apply, 26).toFloat()
+            setStroke(dp(this@apply, 1), 0xFF304668.toInt())
+        }
+        elevation = dp(this, 9).toFloat()
+    }
+
+    fun featureCard(context: Context, accent: Int = CYAN) = LinearLayout(context).apply {
+        orientation = LinearLayout.VERTICAL
+        gravity = Gravity.CENTER
+        setPadding(dp(this, 16), dp(this, 18), dp(this, 16), dp(this, 18))
+        background = GradientDrawable(
+            GradientDrawable.Orientation.TL_BR,
+            intArrayOf(0xFF123A68.toInt(), 0xFF151B39.toInt())
+        ).apply {
+            cornerRadius = dp(this@apply, 24).toFloat()
+            setStroke(dp(this@apply, 2), accent)
+        }
+        elevation = dp(this, 12).toFloat()
+    }
+
+    fun button(context: Context, label: String, primary: Boolean = false, action: () -> Unit) =
+        Button(context).apply {
+            text = label
+            isAllCaps = false
+            textSize = 14f
+            letterSpacing = 0.01f
+            setTextColor(TEXT)
+            minHeight = dp(this, 50)
+            setPadding(dp(this, 16), dp(this, 10), dp(this, 16), dp(this, 10))
+            background = if (primary) {
+                GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
+                    intArrayOf(0xFF087FC8.toInt(), 0xFF6650D8.toInt())).apply {
+                    cornerRadius = dp(this@apply, 18).toFloat()
+                    setStroke(dp(this@apply, 1), 0xFF61DDF3.toInt())
+                }
+            } else {
+                GradientDrawable(GradientDrawable.Orientation.TL_BR,
+                    intArrayOf(0xFF263B5D.toInt(), 0xFF1A2540.toInt())).apply {
+                    cornerRadius = dp(this@apply, 18).toFloat()
+                    setStroke(dp(this@apply, 1), 0xFF3B557A.toInt())
+                }
+            }
+            elevation = dp(this, if (primary) 8 else 4).toFloat()
+            stateListAnimator = null
+            setOnClickListener { action() }
+        }
+
+    fun gap(context: Context, height: Int = 12) = View(context).apply {
         layoutParams = LinearLayout.LayoutParams(1, dp(this, height))
+    }
+
+    fun applyDarkSystemBars(activity: android.app.Activity) {
+        activity.window.statusBarColor = BG
+        activity.window.navigationBarColor = BG
+        if (android.os.Build.VERSION.SDK_INT >= 29) {
+            activity.window.isNavigationBarContrastEnforced = false
+            activity.window.isStatusBarContrastEnforced = false
+        }
     }
 }
