@@ -15,7 +15,6 @@ import android.speech.RecognitionListener
 import android.speech.RecognizerIntent
 import android.speech.SpeechRecognizer
 import android.util.Log
-import androidx.core.app.NotificationCompat
 import java.util.Locale
 
 /**
@@ -162,16 +161,18 @@ class VoiceWakeService : Service() {
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
         val openIntent = PendingIntent.getActivity(this, 3, Intent(this, MainActivity::class.java),
             PendingIntent.FLAG_UPDATE_CURRENT or PendingIntent.FLAG_IMMUTABLE)
-        return NotificationCompat.Builder(this, CHANNEL_ID)
-            .setSmallIcon(android.R.drawable.ic_btn_speak_now)
+        val builder = if (Build.VERSION.SDK_INT >= 26) Notification.Builder(this, CHANNEL_ID)
+            else @Suppress("DEPRECATION") Notification.Builder(this)
+        builder.setSmallIcon(android.R.drawable.ic_btn_speak_now)
             .setContentTitle("MauriVoice · manos libres")
             .setContentText(message)
             .setContentIntent(openIntent)
             .setOngoing(true)
-            .addAction(android.R.drawable.ic_media_pause, "Apagar micrófono", stopIntent)
-            .build()
+            .addAction(Notification.Action.Builder(android.R.drawable.ic_media_pause, "Apagar micrófono", stopIntent).build())
+        if (Build.VERSION.SDK_INT >= 16) return builder.build()
+        @Suppress("DEPRECATION")
+        return builder.getNotification()
     }
-
     private fun updateNotification(message: String) {
         getSystemService(NotificationManager::class.java).notify(NOTIFICATION_ID, buildNotification(message))
     }
