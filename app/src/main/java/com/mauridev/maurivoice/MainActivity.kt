@@ -2,6 +2,7 @@ package com.mauridev.maurivoice
 
 import android.Manifest
 import android.app.Activity
+import android.app.NotificationManager
 import android.content.ComponentName
 import android.content.Intent
 import android.content.pm.PackageManager
@@ -80,6 +81,42 @@ class MainActivity : Activity() {
         handsFree.addView(MauriUi.text(this, "Di «Mauri» y da una orden", 21f, MauriUi.TEXT, true))
         handsFree.addView(MauriUi.text(this, "Mantiene un servicio visible de micrófono. Prueba: «Mauri pausa», «Mauri continúa», «Mauri silencio» o «Mauri activa la lectura».", 13f, 0xFFD4DDF0.toInt()))
         handsFree.addView(MauriUi.gap(this, 10))
+        handsFree.addView(Switch(this).apply {
+            text = "Silenciar sonidos mientras escucha Mauri"
+            setTextColor(MauriUi.TEXT)
+            isChecked = prefs.getBoolean("silence_with_dnd", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("silence_with_dnd", checked).apply()
+                if (checked && !getSystemService(NotificationManager::class.java).isNotificationPolicyAccessGranted) {
+                    Toast.makeText(this@MainActivity, "Concede a MauriVoice acceso a No molestar para silenciar avisos.", Toast.LENGTH_LONG).show()
+                    try { startActivity(Intent(Settings.ACTION_NOTIFICATION_POLICY_ACCESS_SETTINGS)) }
+                    catch (_: Exception) { Toast.makeText(this@MainActivity, "No se pudo abrir el ajuste No molestar.", Toast.LENGTH_LONG).show() }
+                } else if (!checked) {
+                    VoiceWakeService.restoreInterruptionFilter(this@MainActivity)
+                } else {
+                    startVoiceWakeService()
+                }
+            }
+        })
+        handsFree.addView(Switch(this).apply {
+            text = "Permitir llamadas durante la escucha"
+            setTextColor(MauriUi.TEXT)
+            isChecked = prefs.getBoolean("dnd_allow_calls", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("dnd_allow_calls", checked).apply()
+                if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
+            }
+        })
+        handsFree.addView(Switch(this).apply {
+            text = "Permitir mensajes prioritarios"
+            setTextColor(MauriUi.TEXT)
+            isChecked = prefs.getBoolean("dnd_allow_messages", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("dnd_allow_messages", checked).apply()
+                if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
+            }
+        })
+        handsFree.addView(MauriUi.text(this, "Modo MauriVoice: silencia avisos y llamadas, conserva alarmas. Modo personalizado: permite llamadas y/o mensajes prioritarios. Modo normal: apaga el interruptor de silencio. Android no permite a MauriVoice crear excepciones fiables por aplicación; puedes configurar excepciones adicionales en los ajustes de No molestar del teléfono. Se restaura la política anterior al apagar la escucha.", 12f, MauriUi.MUTED))
         handsFree.addView(MauriUi.button(this, "Activar control por voz", true) { startVoiceWakeService() })
         handsFree.addView(MauriUi.button(this, "Apagar escucha de «Mauri»") {
             stopService(Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_STOP))
@@ -151,6 +188,12 @@ class MainActivity : Activity() {
     override fun onResume() {
         super.onResume()
         if (!::status.isInitialized) return
+        val dnd = getSystemService(NotificationManager::class.java)
+        if (prefs.getBoolean("silence_with_dnd", false) && dnd.isNotificationPolicyAccessGranted &&
+            prefs.getBoolean("voice_service_active", false)) {
+            val restart = Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_START)
+            try { if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(restart) else startService(restart) } catch (_: Exception) { }
+        }
         val component = ComponentName(this, NotificationReaderService::class.java)
         val enabled = Settings.Secure.getString(contentResolver, "enabled_notification_listeners")?.contains(component.flattenToString()) == true
         status.text = if (enabled) {
@@ -170,7 +213,7 @@ class MainActivity : Activity() {
         val intent = Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_START)
         try {
             if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
-            Toast.makeText(this, "Control manos libres activado.", Toast.LENGTH_LONG).show()
+            // Activación silenciosa: sin aviso emergente ni confirmación hablada.
         } catch (e: Exception) {
             Toast.makeText(this, "No se pudo activar el micrófono: ${e.message}", Toast.LENGTH_LONG).show()
         }

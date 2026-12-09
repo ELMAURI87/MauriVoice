@@ -37,7 +37,9 @@ class VoiceWakeService : Service() {
         when (intent?.action) {
             ACTION_STOP -> { stopListeningAndSelf(); return START_NOT_STICKY }
             ACTION_START, null -> {
-                startForeground(NOTIFICATION_ID, buildNotification("Esperando «Mauri»"))
+                startForeground(NOTIFICATION_ID, buildNotification("Escucha manos libres activa"))
+                getSharedPreferences("maurivoice", MODE_PRIVATE).edit().putBoolean("voice_service_active", true).apply()
+                applySilentModeIfEnabled()
                 startRecognition()
             }
         }
@@ -139,7 +141,46 @@ class VoiceWakeService : Service() {
 
     private fun isDestroyedCompat() = false
 
+    private fun applySilentModeIfEnabled() {
+        val prefs = getSharedPreferences("maurivoice", MODE_PRIVATE)
+        val manager = getSystemService(NotificationManager::class.java)
+        if (!prefs.getBoolean("silence_with_dnd", false) || !manager.isNotificationPolicyAccessGranted) return
+        if (!prefs.getBoolean("dnd_original_saved", false)) {
+            val oldPolicy = manager.notificationPolicy
+            prefs.edit()
+                .putInt("dnd_original_filter", manager.currentInterruptionFilter)
+                .putInt("dnd_original_categories", oldPolicy.priorityCategories)
+                .putInt("dnd_original_call_senders", oldPolicy.priorityCallSenders)
+                .putInt("dnd_original_message_senders", oldPolicy.priorityMessageSenders)
+                .putInt("dnd_original_suppressed", oldPolicy.suppressedVisualEffects)
+                .putBoolean("dnd_original_saved", true)
+                .apply()
+        }
+        try {
+            val allowCalls = prefs.getBoolean("dnd_allow_calls", false)
+            val allowMessages = prefs.getBoolean("dnd_allow_messages", false)
+            var categories = 0
+            if (allowCalls) categories = categories or NotificationManager.Policy.PRIORITY_CATEGORY_CALLS
+            if (allowMessages) categories = categories or NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES
+            val policy = NotificationManager.Policy(
+                categories,
+                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
+                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
+                0
+            )
+            manager.setNotificationPolicy(policy)
+            manager.setInterruptionFilter(
+                if (allowCalls || allowMessages) NotificationManager.INTERRUPTION_FILTER_PRIORITY
+                else NotificationManager.INTERRUPTION_FILTER_ALARMS
+            )
+        } catch (e: SecurityException) {
+            Log.w(TAG, "No permission to change interruption filter", e)
+        }
+    }
+
     private fun stopListeningAndSelf() {
+        getSharedPreferences("maurivoice", MODE_PRIVATE).edit().putBoolean("voice_service_active", false).apply()
+        restoreInterruptionFilter(this)
         handler.removeCallbacksAndMessages(null)
         listening = false
         try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) { }
@@ -178,6 +219,8 @@ class VoiceWakeService : Service() {
     }
 
     override fun onDestroy() {
+        getSharedPreferences("maurivoice", MODE_PRIVATE).edit().putBoolean("voice_service_active", false).apply()
+        restoreInterruptionFilter(this)
         handler.removeCallbacksAndMessages(null)
         try { recognizer?.cancel(); recognizer?.destroy() } catch (_: Exception) { }
         recognizer = null
@@ -187,6 +230,26 @@ class VoiceWakeService : Service() {
     override fun onBind(intent: Intent?): IBinder? = null
 
     companion object {
+        fun restoreInterruptionFilter(context: android.content.Context) {
+            val prefs = context.getSharedPreferences("maurivoice", MODE_PRIVATE)
+            if (!prefs.getBoolean("dnd_original_saved", false)) return
+            val manager = context.getSystemService(NotificationManager::class.java)
+            if (manager.isNotificationPolicyAccessGranted) {
+                try {
+                    val oldPolicy = NotificationManager.Policy(
+                        prefs.getInt("dnd_original_categories", 0),
+                        prefs.getInt("dnd_original_call_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANY),
+                        prefs.getInt("dnd_original_message_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANY),
+                        prefs.getInt("dnd_original_suppressed", 0)
+                    )
+                    manager.setNotificationPolicy(oldPolicy)
+                    manager.setInterruptionFilter(prefs.getInt("dnd_original_filter", NotificationManager.INTERRUPTION_FILTER_ALL))
+                }
+                catch (e: SecurityException) { Log.w(TAG, "Could not restore previous interruption filter", e) }
+            }
+            prefs.edit().remove("dnd_original_saved").remove("dnd_original_filter").remove("dnd_original_categories").remove("dnd_original_call_senders").remove("dnd_original_message_senders").remove("dnd_original_suppressed").apply()
+        }
+
         const val ACTION_START = "com.mauridev.maurivoice.voice.START"
         const val ACTION_STOP = "com.mauridev.maurivoice.voice.STOP"
         private const val TAG = "MauriVoiceWake"
