@@ -110,7 +110,7 @@ object MauriUi {
                 GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     intArrayOf(0xFF263B5D.toInt(), 0xFF1A2540.toInt())).apply {
                     cornerRadius = d(context, 18).toFloat()
-                    setStroke(dp(this@apply, 1), 0xFF3B557A.toInt())
+                    setStroke(d(context, 1), 0xFF3B557A.toInt())
                 }
             }
             elevation = dp(this, if (primary) 8 else 4).toFloat()
