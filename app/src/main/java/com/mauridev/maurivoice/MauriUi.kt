@@ -16,8 +16,8 @@ import android.widget.TextView
  * premium oscura con superficies elevadas, bordes luminosos y degradados.
  */
 object MauriUi {
-    const val BG = 0xFF070D1B.toInt()
-    const val PANEL = 0xFF111C32.toInt()
+    const val BG = 0xFF050A1F.toInt()
+    const val PANEL = 0xFF0B1430.toInt()
     const val TEXT = 0xFFF5F8FF.toInt()
     const val MUTED = 0xFF9EACC7.toInt()
     const val CYAN = 0xFF38DDF2.toInt()
@@ -69,10 +69,10 @@ object MauriUi {
         setPadding(dp(this, 20), dp(this, 18), dp(this, 20), dp(this, 18))
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF1A2945.toInt(), 0xFF10182B.toInt())
+            intArrayOf(0xDD17264A.toInt(), 0xE6091028.toInt())
         ).apply {
             cornerRadius = d(context, 26).toFloat()
-            setStroke(d(context, 1), 0xFF304668.toInt())
+            setStroke(d(context, 1), 0xFF2878B8.toInt())
         }
         elevation = dp(this, 9).toFloat()
     }
@@ -83,12 +83,12 @@ object MauriUi {
         setPadding(dp(this, 16), dp(this, 18), dp(this, 16), dp(this, 18))
         background = GradientDrawable(
             GradientDrawable.Orientation.TL_BR,
-            intArrayOf(0xFF123A68.toInt(), 0xFF151B39.toInt())
+            intArrayOf((accent and 0x00FFFFFF) or 0xAA000000.toInt(), 0xFF10172F.toInt())
         ).apply {
             cornerRadius = d(context, 24).toFloat()
             setStroke(d(context, 2), accent)
         }
-        elevation = dp(this, 12).toFloat()
+        elevation = dp(this, 14).toFloat()
     }
 
     fun button(context: Context, label: String, primary: Boolean = false, action: () -> Unit) =
