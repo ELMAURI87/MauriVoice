@@ -31,10 +31,16 @@ class MainActivity : Activity() {
             )
         }
         val scroll = ScrollView(this).apply { isFillViewport = true; addView(content) }
-        content.addView(MauriUi.eyebrow(this, "MAURI  /  PERSONAL ASSISTANT"))
-        content.addView(MauriUi.gap(this, 8))
-        content.addView(MauriUi.text(this, "MauriVoice  ✦", 36f, MauriUi.TEXT, true))
-        content.addView(MauriUi.text(this, "Tu voz. Tus mensajes. Tu control.", 15f, MauriUi.MUTED))
+        lateinit var handsFreeCard: LinearLayout
+        val brand = LinearLayout(this).apply {
+            orientation = LinearLayout.VERTICAL
+            gravity = Gravity.CENTER
+        }
+        brand.addView(MauriUi.text(this, "🎙 〰", 34f, MauriUi.CYAN, true).apply { gravity = Gravity.CENTER })
+        brand.addView(MauriUi.gap(this, 4))
+        brand.addView(MauriUi.text(this, "MauriVoice", 34f, MauriUi.TEXT, true).apply { gravity = Gravity.CENTER })
+        brand.addView(MauriUi.text(this, "Tu voz. Tus mensajes. Tu control.", 14f, MauriUi.MUTED).apply { gravity = Gravity.CENTER })
+        content.addView(brand)
         content.addView(MauriUi.gap(this, 18))
 
         val hero = MauriUi.card(this).apply { background = MauriUi.gradient(); elevation = 14f }
@@ -52,6 +58,43 @@ class MainActivity : Activity() {
         })
         content.addView(hero)
         content.addView(MauriUi.gap(this, 16))
+
+        // Accesos visuales: cada tarjeta reutiliza una acción ya existente.
+        fun dashboardTile(icon: String, title: String, accent: Int, action: () -> Unit): LinearLayout {
+            return MauriUi.featureCard(this, accent).apply {
+                addView(MauriUi.text(this@MainActivity, icon, 38f, accent, true).apply { gravity = Gravity.CENTER })
+                addView(MauriUi.gap(this@MainActivity, 8))
+                addView(MauriUi.text(this@MainActivity, title, 14f, MauriUi.TEXT, true).apply {
+                    gravity = Gravity.CENTER
+                })
+                setOnClickListener { action() }
+            }
+        }
+        val tileRows = LinearLayout(this).apply { orientation = LinearLayout.VERTICAL }
+        val rowOne = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        val rowTwo = LinearLayout(this).apply { orientation = LinearLayout.HORIZONTAL }
+        fun addTile(row: LinearLayout, tile: View) {
+            row.addView(tile, LinearLayout.LayoutParams(0, MauriUi.dp(tile, 138), 1f).apply {
+                val margin = MauriUi.dp(tile, 6)
+                setMargins(margin, margin, margin, margin)
+            })
+        }
+        addTile(rowOne, dashboardTile("💬", "Leer notificaciones", 0xFF42BDFB.toInt()) {
+            startActivity(Intent(Settings.ACTION_NOTIFICATION_LISTENER_SETTINGS))
+        })
+        addTile(rowOne, dashboardTile("🧠", "Funciones con Gemini", MauriUi.PURPLE) {
+            startActivity(Intent(this, GeminiActivity::class.java))
+        })
+        addTile(rowTwo, dashboardTile("🎧", "Control con auriculares", MauriUi.GREEN) {
+            scroll.post { scroll.smoothScrollTo(0, handsFreeCard.top) }
+        })
+        addTile(rowTwo, dashboardTile("🎙", "Comandos de voz", MauriUi.ORANGE) {
+            startActivity(Intent(this, VoiceCommandActivity::class.java))
+        })
+        tileRows.addView(rowOne)
+        tileRows.addView(rowTwo)
+        content.addView(tileRows)
+        content.addView(MauriUi.gap(this, 14))
 
         val control = MauriUi.card(this)
         control.addView(MauriUi.eyebrow(this, "01  ·  CONTROL DE LECTURA"))
@@ -75,13 +118,13 @@ class MainActivity : Activity() {
         content.addView(control)
         content.addView(MauriUi.gap(this, 16))
 
-        val handsFree = MauriUi.card(this).apply { background = MauriUi.gradient() }
-        handsFree.addView(MauriUi.eyebrow(this, "02  ·  CONTROL MANOS LIBRES"))
-        handsFree.addView(MauriUi.gap(this, 8))
-        handsFree.addView(MauriUi.text(this, "Di «Mauri» y da una orden", 21f, MauriUi.TEXT, true))
-        handsFree.addView(MauriUi.text(this, "Mantiene un servicio visible de micrófono. Prueba: «Mauri pausa», «Mauri continúa», «Mauri silencio» o «Mauri activa la lectura».", 13f, 0xFFD4DDF0.toInt()))
-        handsFree.addView(MauriUi.gap(this, 10))
-        handsFree.addView(Switch(this).apply {
+        handsFreeCard = MauriUi.card(this).apply { background = MauriUi.gradient() }
+        handsFreeCard.addView(MauriUi.eyebrow(this, "02  ·  CONTROL MANOS LIBRES"))
+        handsFreeCard.addView(MauriUi.gap(this, 8))
+        handsFreeCard.addView(MauriUi.text(this, "Di «Mauri» y da una orden", 21f, MauriUi.TEXT, true))
+        handsFreeCard.addView(MauriUi.text(this, "Mantiene un servicio visible de micrófono. Prueba: «Mauri pausa», «Mauri continúa», «Mauri silencio» o «Mauri activa la lectura».", 13f, 0xFFD4DDF0.toInt()))
+        handsFreeCard.addView(MauriUi.gap(this, 10))
+        handsFreeCard.addView(Switch(this).apply {
             text = "Silenciar sonidos mientras escucha Mauri"
             setTextColor(MauriUi.TEXT)
             isChecked = prefs.getBoolean("silence_with_dnd", false)
@@ -98,7 +141,7 @@ class MainActivity : Activity() {
                 }
             }
         })
-        handsFree.addView(Switch(this).apply {
+        handsFreeCard.addView(Switch(this).apply {
             text = "Permitir llamadas durante la escucha"
             setTextColor(MauriUi.TEXT)
             isChecked = prefs.getBoolean("dnd_allow_calls", false)
@@ -107,7 +150,7 @@ class MainActivity : Activity() {
                 if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
             }
         })
-        handsFree.addView(Switch(this).apply {
+        handsFreeCard.addView(Switch(this).apply {
             text = "Permitir mensajes prioritarios"
             setTextColor(MauriUi.TEXT)
             isChecked = prefs.getBoolean("dnd_allow_messages", false)
@@ -116,14 +159,14 @@ class MainActivity : Activity() {
                 if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
             }
         })
-        handsFree.addView(MauriUi.text(this, "Modo MauriVoice: silencia avisos y llamadas, conserva alarmas. Modo personalizado: permite llamadas y/o mensajes prioritarios. Modo normal: apaga el interruptor de silencio. Android no permite a MauriVoice crear excepciones fiables por aplicación; puedes configurar excepciones adicionales en los ajustes de No molestar del teléfono. Se restaura la política anterior al apagar la escucha.", 12f, MauriUi.MUTED))
-        handsFree.addView(MauriUi.button(this, "Activar control por voz", true) { startVoiceWakeService() })
-        handsFree.addView(MauriUi.button(this, "Apagar escucha de «Mauri»") {
+        handsFreeCard.addView(MauriUi.text(this, "Modo MauriVoice: silencia avisos y llamadas, conserva alarmas. Modo personalizado: permite llamadas y/o mensajes prioritarios. Modo normal: apaga el interruptor de silencio. Android no permite a MauriVoice crear excepciones fiables por aplicación; puedes configurar excepciones adicionales en los ajustes de No molestar del teléfono. Se restaura la política anterior al apagar la escucha.", 12f, MauriUi.MUTED))
+        handsFreeCard.addView(MauriUi.button(this, "Activar control por voz", true) { startVoiceWakeService() })
+        handsFreeCard.addView(MauriUi.button(this, "Apagar escucha de «Mauri»") {
             stopService(Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_STOP))
             Toast.makeText(this, "Micrófono manos libres apagado.", Toast.LENGTH_SHORT).show()
         })
-        handsFree.addView(MauriUi.text(this, "Android mostrará una notificación mientras el micrófono esté activo. El reconocimiento depende del servicio de voz del teléfono y puede requerir conexión.", 12f, MauriUi.MUTED))
-        content.addView(handsFree)
+        handsFreeCard.addView(MauriUi.text(this, "Android mostrará una notificación mientras el micrófono esté activo. El reconocimiento depende del servicio de voz del teléfono y puede requerir conexión.", 12f, MauriUi.MUTED))
+        content.addView(handsFreeCard)
         content.addView(MauriUi.gap(this, 16))
 
         val appsCard = MauriUi.card(this)
