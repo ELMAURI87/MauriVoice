@@ -164,8 +164,8 @@ class VoiceWakeService : Service() {
             if (allowMessages) categories = categories or NotificationManager.Policy.PRIORITY_CATEGORY_MESSAGES
             val policy = NotificationManager.Policy(
                 categories,
-                NotificationManager.Policy.PRIORITY_SENDERS_ANYONE,
-                NotificationManager.Policy.PRIORITY_SENDERS_ANYONE,
+                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
+                NotificationManager.Policy.PRIORITY_SENDERS_ANY,
                 0
             )
             manager.setNotificationPolicy(policy)
@@ -238,8 +238,8 @@ class VoiceWakeService : Service() {
                 try {
                     val oldPolicy = NotificationManager.Policy(
                         prefs.getInt("dnd_original_categories", 0),
-                        prefs.getInt("dnd_original_call_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANYONE),
-                        prefs.getInt("dnd_original_message_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANYONE),
+                        prefs.getInt("dnd_original_call_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANY),
+                        prefs.getInt("dnd_original_message_senders", NotificationManager.Policy.PRIORITY_SENDERS_ANY),
                         prefs.getInt("dnd_original_suppressed", 0)
                     )
                     manager.setNotificationPolicy(oldPolicy)
