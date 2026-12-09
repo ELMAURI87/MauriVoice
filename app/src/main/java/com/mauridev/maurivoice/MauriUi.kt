@@ -104,12 +104,12 @@ object MauriUi {
                 GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(0xFF087FC8.toInt(), 0xFF6650D8.toInt())).apply {
                     cornerRadius = d(context, 18).toFloat()
-                    setStroke(dp(this@apply, 1), 0xFF61DDF3.toInt())
+                    setStroke(d(context, 1), 0xFF61DDF3.toInt())
                 }
             } else {
                 GradientDrawable(GradientDrawable.Orientation.TL_BR,
                     intArrayOf(0xFF263B5D.toInt(), 0xFF1A2540.toInt())).apply {
-                    cornerRadius = dp(this@apply, 18).toFloat()
+                    cornerRadius = d(context, 18).toFloat()
                     setStroke(dp(this@apply, 1), 0xFF3B557A.toInt())
                 }
             }
