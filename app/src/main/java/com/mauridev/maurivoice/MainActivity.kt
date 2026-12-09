@@ -98,7 +98,25 @@ class MainActivity : Activity() {
                 }
             }
         })
-        handsFree.addView(MauriUi.text(this, "Usa el modo Solo alarmas de Android mientras la escucha está activa. Silencia las notificaciones y llamadas, pero permite alarmas. Se restaura el modo anterior al apagar el micrófono. Requiere permiso de acceso a No molestar.", 12f, MauriUi.MUTED))
+        handsFree.addView(Switch(this).apply {
+            text = "Permitir llamadas durante la escucha"
+            setTextColor(MauriUi.TEXT)
+            isChecked = prefs.getBoolean("dnd_allow_calls", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("dnd_allow_calls", checked).apply()
+                if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
+            }
+        })
+        handsFree.addView(Switch(this).apply {
+            text = "Permitir mensajes prioritarios"
+            setTextColor(MauriUi.TEXT)
+            isChecked = prefs.getBoolean("dnd_allow_messages", false)
+            setOnCheckedChangeListener { _, checked ->
+                prefs.edit().putBoolean("dnd_allow_messages", checked).apply()
+                if (prefs.getBoolean("voice_service_active", false)) startVoiceWakeService()
+            }
+        })
+        handsFree.addView(MauriUi.text(this, "Modo MauriVoice: silencia avisos y llamadas, conserva alarmas. Modo personalizado: permite llamadas y/o mensajes prioritarios. Modo normal: apaga el interruptor de silencio. Android no permite a MauriVoice crear excepciones fiables por aplicación; puedes configurar excepciones adicionales en los ajustes de No molestar del teléfono. Se restaura la política anterior al apagar la escucha.", 12f, MauriUi.MUTED))
         handsFree.addView(MauriUi.button(this, "Activar control por voz", true) { startVoiceWakeService() })
         handsFree.addView(MauriUi.button(this, "Apagar escucha de «Mauri»") {
             stopService(Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_STOP))
