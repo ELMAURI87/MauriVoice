@@ -34,6 +34,7 @@ object MauriUi {
     }
 
     private fun dpRadius(value: Int) = value.coerceAtLeast(1) / 18 + 1
+    private fun d(context: Context, value: Int) = (value * context.resources.displayMetrics.density).toInt()
 
     fun gradient() = GradientDrawable(
         GradientDrawable.Orientation.TL_BR,
@@ -70,8 +71,8 @@ object MauriUi {
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(0xFF1A2945.toInt(), 0xFF10182B.toInt())
         ).apply {
-            cornerRadius = dp(this@apply, 26).toFloat()
-            setStroke(dp(this@apply, 1), 0xFF304668.toInt())
+            cornerRadius = d(context, 26).toFloat()
+            setStroke(d(context, 1), 0xFF304668.toInt())
         }
         elevation = dp(this, 9).toFloat()
     }
@@ -84,8 +85,8 @@ object MauriUi {
             GradientDrawable.Orientation.TL_BR,
             intArrayOf(0xFF123A68.toInt(), 0xFF151B39.toInt())
         ).apply {
-            cornerRadius = dp(this@apply, 24).toFloat()
-            setStroke(dp(this@apply, 2), accent)
+            cornerRadius = d(context, 24).toFloat()
+            setStroke(d(context, 2), accent)
         }
         elevation = dp(this, 12).toFloat()
     }
@@ -102,7 +103,7 @@ object MauriUi {
             background = if (primary) {
                 GradientDrawable(GradientDrawable.Orientation.LEFT_RIGHT,
                     intArrayOf(0xFF087FC8.toInt(), 0xFF6650D8.toInt())).apply {
-                    cornerRadius = dp(this@apply, 18).toFloat()
+                    cornerRadius = d(context, 18).toFloat()
                     setStroke(dp(this@apply, 1), 0xFF61DDF3.toInt())
                 }
             } else {
