@@ -74,6 +74,21 @@ class MainActivity : Activity() {
         content.addView(control)
         content.addView(MauriUi.gap(this, 16))
 
+        val handsFree = MauriUi.card(this).apply { background = MauriUi.gradient() }
+        handsFree.addView(MauriUi.eyebrow(this, "02  ·  CONTROL MANOS LIBRES"))
+        handsFree.addView(MauriUi.gap(this, 8))
+        handsFree.addView(MauriUi.text(this, "Di «Mauri» y da una orden", 21f, MauriUi.TEXT, true))
+        handsFree.addView(MauriUi.text(this, "Mantiene un servicio visible de micrófono. Prueba: «Mauri pausa», «Mauri continúa», «Mauri silencio» o «Mauri activa la lectura».", 13f, 0xFFD4DDF0.toInt()))
+        handsFree.addView(MauriUi.gap(this, 10))
+        handsFree.addView(MauriUi.button(this, "Activar control por voz", true) { startVoiceWakeService() })
+        handsFree.addView(MauriUi.button(this, "Apagar escucha de «Mauri»") {
+            stopService(Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_STOP))
+            Toast.makeText(this, "Micrófono manos libres apagado.", Toast.LENGTH_SHORT).show()
+        })
+        handsFree.addView(MauriUi.text(this, "Android mostrará una notificación mientras el micrófono esté activo. El reconocimiento depende del servicio de voz del teléfono y puede requerir conexión.", 12f, MauriUi.MUTED))
+        content.addView(handsFree)
+        content.addView(MauriUi.gap(this, 16))
+
         val appsCard = MauriUi.card(this)
         appsCard.addView(MauriUi.eyebrow(this, "02  ·  APLICACIONES"))
         appsCard.addView(MauriUi.gap(this, 8))
@@ -141,5 +156,32 @@ class MainActivity : Activity() {
         status.text = if (enabled) {
             "● Acceso a notificaciones concedido  ·  Servicio: ${prefs.getBoolean("listener_connected", false)}  ·  Voz: ${prefs.getBoolean("tts_ready", false)}"
         } else "○ Acceso a notificaciones pendiente. Actívalo para que MauriVoice pueda leer."
+    }    
+    private fun startVoiceWakeService() {
+        if (checkSelfPermission(Manifest.permission.RECORD_AUDIO) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.RECORD_AUDIO), 102)
+            return
+        }
+        if (android.os.Build.VERSION.SDK_INT >= 33 &&
+            checkSelfPermission(Manifest.permission.POST_NOTIFICATIONS) != PackageManager.PERMISSION_GRANTED) {
+            requestPermissions(arrayOf(Manifest.permission.POST_NOTIFICATIONS), 103)
+            return
+        }
+        val intent = Intent(this, VoiceWakeService::class.java).setAction(VoiceWakeService.ACTION_START)
+        try {
+            if (android.os.Build.VERSION.SDK_INT >= 26) startForegroundService(intent) else startService(intent)
+            Toast.makeText(this, "Control manos libres activado.", Toast.LENGTH_LONG).show()
+        } catch (e: Exception) {
+            Toast.makeText(this, "No se pudo activar el micrófono: ${e.message}", Toast.LENGTH_LONG).show()
+        }
     }
+
+    override fun onRequestPermissionsResult(requestCode: Int, permissions: Array<out String>, grantResults: IntArray) {
+        super.onRequestPermissionsResult(requestCode, permissions, grantResults)
+        if ((requestCode == 102 || requestCode == 103) && grantResults.isNotEmpty() &&
+            grantResults.all { it == PackageManager.PERMISSION_GRANTED }) {
+            startVoiceWakeService()
+        }
+    }
+
 }
